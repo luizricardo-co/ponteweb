@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Baixar Ponte</title>
+  <meta name="description" content="Baixe o Ponte: fila de downloads e envio USB para o DBI.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Crect x='72' y='72' width='880' height='880' rx='196' fill='%23115936'/%3E%3Cpath d='M450 345 280 512l170 167M574 345l170 167-170 167M290 512h444' fill='none' stroke='%23f5f5f2' stroke-width='66' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: oklch(0.98 0.004 85);
+      --surface: oklch(1 0 0);
+      --text: oklch(0.22 0.01 85);
+      --muted: oklch(0.48 0.01 85);
+      --border: oklch(0.88 0.008 85);
+      --accent: oklch(0.42 0.09 155);
+      --accent-hover: oklch(0.36 0.09 155);
+      --on-accent: oklch(0.98 0.004 85);
+      --disabled: oklch(0.92 0.006 85);
+      --warn-bg: oklch(0.96 0.04 85);
+      --warn-border: oklch(0.82 0.1 80);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: oklch(0.18 0.006 85);
+        --surface: oklch(0.22 0.006 85);
+        --text: oklch(0.94 0.004 85);
+        --muted: oklch(0.72 0.008 85);
+        --border: oklch(0.32 0.008 85);
+        --accent: oklch(0.62 0.12 155);
+        --accent-hover: oklch(0.68 0.12 155);
+        --on-accent: oklch(0.16 0.01 155);
+        --disabled: oklch(0.28 0.006 85);
+        --warn-bg: oklch(0.26 0.03 80);
+        --warn-border: oklch(0.5 0.08 80);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    main { max-width: 680px; margin: 0 auto; padding: 56px 20px 72px; }
+    header { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+    header svg { width: 56px; height: 56px; flex: none; }
+    h1 { font-size: 28px; line-height: 1.2; margin: 0; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .lead { margin: 0 0 8px; color: var(--muted); }
+    h2 { font-size: 20px; margin: 0 0 12px; }
+    h3 { font-size: 15px; margin: 20px 0 6px; }
+
+    .platform { margin-top: 40px; }
+    .downloads { display: grid; gap: 12px; }
+    .download {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 16px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .download.recommended { border-color: var(--accent); }
+    .download strong { display: block; }
+    .download span { color: var(--muted); font-size: 13px; }
+    .tag {
+      display: inline-block; margin-left: 6px; padding: 1px 8px;
+      border-radius: 999px; font-size: 12px; font-weight: 600; font-style: normal;
+      background: var(--accent); color: var(--on-accent);
+    }
+    [hidden] { display: none !important; }
+    .btn {
+      flex: none;
+      display: inline-flex; align-items: center; justify-content: center; min-height: 40px;
+      padding: 0 18px; border-radius: 8px;
+      background: var(--accent); color: var(--on-accent);
+      font-weight: 600; text-decoration: none;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn[aria-disabled="true"] { background: var(--disabled); color: var(--muted); cursor: not-allowed; }
+    .btn:focus-visible, a:focus-visible, summary:focus-visible {
+      outline: 3px solid var(--accent); outline-offset: 2px;
+    }
+
+    .note {
+      margin-top: 12px; padding: 14px 16px;
+      background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 10px;
+      font-size: 14px;
+    }
+    ol { padding-left: 22px; margin: 6px 0; }
+    li + li { margin-top: 6px; }
+    code {
+      font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 5px; padding: 1px 5px;
+    }
+    details {
+      margin-top: 40px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 10px; padding: 0 16px;
+    }
+    summary { cursor: pointer; padding: 12px 0; font-weight: 600; }
+    details[open] { padding-bottom: 12px; }
+    .hash { word-break: break-all; }
+    footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
+    @media (max-width: 520px) {
+      .download { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <svg viewBox="0 0 1024 1024" aria-hidden="true">
+      <rect x="72" y="72" width="880" height="880" rx="196" fill="#115936"/>
+      <path d="M450 345 280 512l170 167M574 345l170 167-170 167M290 512h444" fill="none" stroke="#f5f5f2" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div>
+      <h1>Ponte</h1>
+      <div class="muted" id="version">macOS · Windows · Linux</div>
+    </div>
+  </header>
+  <p class="lead">Fila de downloads de arquivos <code>.torrent</code> e envio via USB para o DBI no Nintendo Switch.</p>
+  <noscript><p class="note">Ative o JavaScript para ver os links de download.</p></noscript>
+
+  <div id="platforms">
+    <section class="platform" id="mac">
+      <h2>macOS</h2>
+      <div class="downloads" data-os="mac"></div>
+      <p class="muted">Não sabe qual escolher? Menu Apple › <strong>Sobre este Mac</strong>. “Chip Apple” = Apple Silicon; “Processador Intel” = Intel.</p>
+      <h3>Instalação</h3>
+      <ol>
+        <li>Abra o arquivo <code>.dmg</code> baixado.</li>
+        <li>Arraste o <strong>Ponte</strong> para a pasta <strong>Aplicativos</strong>.</li>
+        <li>Abra o Ponte pela pasta Aplicativos.</li>
+      </ol>
+      <div class="note">
+        <strong>O macOS bloqueou a abertura?</strong> O aplicativo não é notarizado pela Apple. Vá em
+        <strong>Ajustes do Sistema › Privacidade e Segurança</strong> e clique em <strong>Abrir Mesmo Assim</strong>.
+        Se o aviso disser que o app “está danificado”, rode no Terminal:
+        <br><code>xattr -dr com.apple.quarantine /Applications/Ponte.app</code>
+      </div>
+    </section>
+
+    <section class="platform" id="windows">
+      <h2>Windows</h2>
+      <div class="downloads" data-os="windows"></div>
+      <h3>Instalação</h3>
+      <ol>
+        <li>Baixe o executável portátil <code>.exe</code>.</li>
+        <li>Salve em uma pasta do computador e execute para abrir o Ponte. Não há assistente de instalação.</li>
+        <li>Esta versão é experimental: a comunicação USB ainda precisa ser validada em Windows real e pode exigir WinUSB na interface MTP do DBI. O Ponte não instala drivers automaticamente.</li>
+      </ol>
+      <div class="note">
+        <strong>Apareceu “O Windows protegeu o computador”?</strong> O instalador não tem assinatura digital.
+        Clique em <strong>Mais informações</strong> e depois em <strong>Executar assim mesmo</strong>.
+      </div>
+    </section>
+
+    <section class="platform" id="linux">
+      <h2>Linux</h2>
+      <div class="downloads" data-os="linux"></div>
+      <h3>Instalação</h3>
+      <p><strong>Debian, Ubuntu e derivados (.deb)</strong> — as dependências são instaladas junto:</p>
+      <ol>
+        <li><code>sudo apt install ./Ponte-*-linux-x64-deb.deb</code></li>
+        <li>Abra o Ponte pelo menu de aplicativos.</li>
+      </ol>
+      <p><strong>Outras distribuições (.tar.gz)</strong> — instale antes <code>libmtp</code> e <code>libusb</code> pelo gerenciador de pacotes:</p>
+      <ol>
+        <li><code>tar -xzf Ponte-*-linux-x64-tar.tar.gz</code></li>
+        <li>Rode o executável <code>ponte-switch</code> dentro da pasta extraída.</li>
+      </ol>
+    </section>
+  </div>
+
+  <section class="platform">
+    <h2>Antes de usar</h2>
+    <ol>
+      <li>No Switch, abra o DBI e ative <strong>Run MTP responder</strong>.</li>
+      <li>Conecte um cabo USB com suporte a dados.</li>
+      <li>Feche outros aplicativos que usam MTP.</li>
+    </ol>
+  </section>
+
+  <details id="hashes" hidden>
+    <summary>Verificar integridade (SHA-256)</summary>
+    <p class="muted">macOS/Linux: <code>shasum -a 256 arquivo</code> · Windows (PowerShell): <code>Get-FileHash arquivo</code></p>
+    <div id="hash-list"></div>
+  </details>
+
+  <footer>
+    Use somente arquivos que você tenha autorização para baixar e instalar. O Ponte não fornece torrents nem altera o desbloqueio do console.
+  </footer>
+</main>
+
+<!-- Gerado por `node scripts/build-site.mjs`: versão, arquivos, tamanhos e SHA-256. -->
+<script src="release.js"></script>
+<script>
+  // Catálogo fixo de instaladores. Os que não estiverem em release.js aparecem como "Em breve".
+  const CATALOG = [
+    {id: "mac-arm64",     os: "mac",     arch: "arm64", title: "Mac com Apple Silicon",    detail: "M1, M2, M3, M4 ou mais novo · DMG"},
+    {id: "mac-x64",       os: "mac",     arch: "x64",   title: "Mac com processador Intel", detail: "DMG"},
+    {id: "win-x64",       os: "windows", arch: "x64",   title: "Windows 10 ou 11 (64 bits)", detail: "Portátil .exe · experimental"},
+    {id: "linux-x64-deb", os: "linux",   arch: "x64",   title: "Debian, Ubuntu e derivados", detail: "Pacote .deb · x64"},
+    {id: "linux-x64-tar", os: "linux",   arch: "x64",   title: "Outras distribuições",      detail: "Arquivo .tar.gz · x64"},
+  ];
+
+  const release = window.PONTE_RELEASE || {version: null, files: {}};
+
+  function formatSize(bytes) {
+    return Math.round(bytes / 1024 / 1024) + " MB";
+  }
+
+  function card(item) {
+    const file = release.files[item.id];
+    const el = document.createElement("div");
+    el.className = "download";
+    el.dataset.id = item.id;
+
+    const info = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = item.title;
+    const tag = document.createElement("em");
+    tag.className = "tag";
+    tag.textContent = "Recomendado";
+    tag.hidden = true;
+    title.append(tag);
+    const detail = document.createElement("span");
+    detail.textContent = file ? `${item.detail} · ${formatSize(file.size)}` : item.detail;
+    info.append(title, detail);
+
+    const btn = document.createElement("a");
+    btn.className = "btn";
+    if (file) {
+      btn.href = file.file;
+      btn.setAttribute("download", "");
+      btn.textContent = "Baixar";
+    } else {
+      btn.setAttribute("aria-disabled", "true");
+      btn.textContent = "Em breve";
+    }
+    el.append(info, btn);
+    return el;
+  }
+
+  for (const item of CATALOG) {
+    document.querySelector(`.downloads[data-os="${item.os}"]`).append(card(item));
+  }
+
+  if (release.version) {
+    document.getElementById("version").textContent = `Versão ${release.version} · macOS · Windows · Linux`;
+  }
+
+  // Lista de SHA-256 só com os arquivos disponíveis.
+  const available = CATALOG.filter(i => release.files[i.id]);
+  if (available.length) {
+    const list = document.getElementById("hash-list");
+    for (const item of available) {
+      const p = document.createElement("p");
+      const name = document.createElement("strong");
+      name.textContent = release.files[item.id].file.split("/").at(-1);
+      const hash = document.createElement("code");
+      hash.className = "hash";
+      hash.textContent = release.files[item.id].sha256;
+      p.append(name, document.createElement("br"), hash);
+      list.append(p);
+    }
+    document.getElementById("hashes").hidden = false;
+  }
+
+  // Detecta o sistema: mostra a seção dele primeiro e marca o instalador provável.
+  (async () => {
+    const ua = navigator.userAgent;
+    const platform = (navigator.userAgentData && navigator.userAgentData.platform) || ua;
+    let os = null;
+    if (/Win/i.test(platform)) os = "windows";
+    else if (/Mac/i.test(platform) && !/iPhone|iPad/i.test(ua)) os = "mac";
+    else if (/Linux/i.test(platform) && !/Android/i.test(ua)) os = "linux";
+    if (!os) return;
+
+    const container = document.getElementById("platforms");
+    container.prepend(document.getElementById(os));
+
+    let pick = null;
+    if (os === "windows") pick = "win-x64";
+    if (os === "linux") pick = /\b(Ubuntu|Debian)\b/i.test(ua) ? "linux-x64-deb" : null;
+    if (os === "mac") {
+      // Safari não expõe a arquitetura; nesse caso nada é marcado.
+      try {
+        const v = await navigator.userAgentData?.getHighEntropyValues(["architecture"]);
+        if (v?.architecture === "arm") pick = "mac-arm64";
+        else if (v?.architecture === "x86") pick = "mac-x64";
+      } catch (_) {}
+    }
+    if (!pick || !release.files[pick]) return;
+    const el = document.querySelector(`.download[data-id="${pick}"]`);
+    el.classList.add("recommended");
+    el.querySelector(".tag").hidden = false;
+  })();
+</script>
+</body>
+</html>

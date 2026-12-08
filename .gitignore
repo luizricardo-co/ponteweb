@@ -1,0 +1,10 @@
+.DS_Store
+.vercel/
+node_modules/
+downloads/
+*.dmg
+*.exe
+*.zip
+*.deb
+*.tar.gz
+.env*
