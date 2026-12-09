@@ -103,6 +103,27 @@
     details[open] { padding-bottom: 12px; }
     .hash { word-break: break-all; }
     footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
+
+    .preview { margin: 36px 0 48px; }
+    .preview-intro { max-width: 65ch; margin: 0 0 16px; color: var(--muted); }
+    .preview-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .preview-controls button {
+      min-height: 44px; padding: 8px 14px; border: 1px solid var(--border);
+      border-radius: 8px; background: var(--surface); color: var(--text);
+      font: inherit; cursor: pointer;
+    }
+    .preview-controls button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+    .preview-controls button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .preview figure { margin: 0 0 24px; }
+    .preview-shot { display: block; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface); }
+    .preview-shot img { display: block; width: 100%; height: auto; }
+    .preview figcaption { margin-top: 12px; }
+    .preview figcaption strong { display: block; }
+    .preview figcaption p { margin: 4px 0 8px; color: var(--muted); }
+    .preview figcaption a { color: var(--accent); text-underline-offset: 3px; }
+    @media (min-width: 760px) {
+      .preview-images { width: min(960px, calc(100vw - 80px)); margin-left: 50%; transform: translateX(-50%); }
+    }
     @media (max-width: 520px) {
       .download { flex-direction: column; align-items: stretch; }
     }
@@ -122,6 +143,36 @@
   </header>
   <p class="lead">Fila de downloads de arquivos <code>.torrent</code> e envio via USB para o DBI no Nintendo Switch.</p>
   <noscript><p class="note">Ative o JavaScript para ver os links de download.</p></noscript>
+
+  <section class="preview" aria-labelledby="preview-title">
+    <h2 id="preview-title">Conheça o Ponte por dentro</h2>
+    <p class="preview-intro">Telas reais do aplicativo no Mac, com temas claro e escuro. Capturas feitas com a fila vazia.</p>
+    <div class="preview-controls" role="group" aria-label="Escolher tela do aplicativo" hidden>
+      <button type="button" data-preview="queue-light" aria-pressed="true" aria-controls="preview-queue-light">Fila de jogos</button>
+      <button type="button" data-preview="tutorial-light" aria-pressed="false" aria-controls="preview-tutorial-light">Tutorial</button>
+      <button type="button" data-preview="ports-dark" aria-pressed="false" aria-controls="preview-ports-dark">Ports e tema escuro</button>
+    </div>
+    <div class="preview-images">
+      <figure id="preview-queue-light">
+        <a class="preview-shot" href="screenshots/queue-light.png" target="_blank" rel="noopener" aria-label="Ampliar: Fila de jogos (abre em outra aba)">
+          <img src="screenshots/queue-light.png" width="1120" height="760" alt="Fila de jogos no tema claro, com menu lateral e opções para adicionar torrent ou arquivo local." loading="eager" decoding="async">
+        </a>
+        <figcaption><strong>Fila de jogos</strong><p>Adicione torrents ou arquivos locais e acompanhe tudo em uma fila.</p><a href="screenshots/queue-light.png" target="_blank" rel="noopener">Abrir imagem em tamanho maior <span class="muted">(nova aba)</span></a></figcaption>
+      </figure>
+      <figure id="preview-tutorial-light">
+        <a class="preview-shot" href="screenshots/tutorial-light.png" target="_blank" rel="noopener" aria-label="Ampliar: Tutorial (abre em outra aba)">
+          <img src="screenshots/tutorial-light.png" width="1120" height="760" alt="Tutorial do Ponte com instruções para conectar o Switch e iniciar a escuta MTP no DBI." loading="lazy" decoding="async">
+        </a>
+        <figcaption><strong>Tutorial</strong><p>Consulte as instruções de conexão, instalação e uso de HDs externos.</p><a href="screenshots/tutorial-light.png" target="_blank" rel="noopener">Abrir imagem em tamanho maior <span class="muted">(nova aba)</span></a></figcaption>
+      </figure>
+      <figure id="preview-ports-dark">
+        <a class="preview-shot" href="screenshots/ports-dark.png" target="_blank" rel="noopener" aria-label="Ampliar: Ports e tema escuro (abre em outra aba)">
+          <img src="screenshots/ports-dark.png" width="1120" height="760" alt="Área de ports no tema escuro, com opções para importar uma pasta ou um arquivo ZIP." loading="lazy" decoding="async">
+        </a>
+        <figcaption><strong>Ports e tema escuro</strong><p>Importe pacotes de ports e prepare os destinos antes de copiar para o Switch.</p><a href="screenshots/ports-dark.png" target="_blank" rel="noopener">Abrir imagem em tamanho maior <span class="muted">(nova aba)</span></a></figcaption>
+      </figure>
+    </div>
+  </section>
 
   <div id="platforms">
     <section class="platform" id="mac">
@@ -197,6 +248,17 @@
 <!-- Gerado por `node scripts/build-site.mjs`: versão, arquivos, tamanhos e SHA-256. -->
 <script src="release.js"></script>
 <script>
+  const previewControls = document.querySelector('.preview-controls');
+  const previewFigures = [...document.querySelectorAll('.preview figure')];
+  previewControls.hidden = false;
+  previewFigures.forEach((figure, index) => { figure.hidden = index !== 0; });
+  previewControls.addEventListener('click', event => {
+    const button = event.target.closest('button[data-preview]');
+    if (!button) return;
+    for (const item of previewControls.querySelectorAll('button')) item.setAttribute('aria-pressed', String(item === button));
+    for (const figure of previewFigures) figure.hidden = figure.id !== button.getAttribute('aria-controls');
+  });
+
   // Catálogo fixo de instaladores. Os que não estiverem em release.js aparecem como "Em breve".
   const CATALOG = [
     {id: "mac-arm64",     os: "mac",     arch: "arm64", title: "Mac com Apple Silicon",    detail: "M1, M2, M3, M4 ou mais novo · DMG"},
